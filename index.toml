@@ -1278,7 +1278,7 @@ hash = "95360fc5e9988aafaf86e690ca93dd3470ad025388b7c969a60903454fb70965"
 
 [[files]]
 file = "kubejs/startup_scripts/atmosphere.js"
-hash = "084a90c4045c96c8e60823601b1f1b5dabc36d0560cea9ad072626d9daa3ebd9"
+hash = "28caaa6b92143d781a9722b62707ad4849dce4408e44e6e0a753396f67ac1b90"
 
 [[files]]
 file = "kubejs/startup_scripts/blocks.js"
@@ -1298,7 +1298,7 @@ hash = "4200742a4ed4644c486feb7cd1663f3f544c994974e5fa703dcdeadd61a90e88"
 
 [[files]]
 file = "kubejs/startup_scripts/machines.js"
-hash = "304b8e8c3c9433e772437ad1ba67c2de7916db36a5dc700ab3506b509cfab0f5"
+hash = "81abd8c738da90ca2bb26b2d092dfc894ef6cd087e748c2d21d5e91f0f9e07dc"
 
 [[files]]
 file = "kubejs/startup_scripts/modpack.js"

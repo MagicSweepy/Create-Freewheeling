@@ -24,6 +24,35 @@ const MODULE_MODIFIER_IDS = [
     'kubejs:efficiency_module_mk3'
 ]
 
+function environmentRequirement(ctx) {
+    let requirements
+    try {
+        requirements = ctx.requirements()
+    } catch (ignored) {
+        requirements = null
+    }
+    if (requirements == null)
+        requirements = ctx.recipe().runtimeRequirements()
+    for (let i = 0; i < requirements.size(); i++) {
+        const requirement = requirements.get(i)
+        if (requirement.io().name() !== 'INPUT') continue
+        if (requirement.type().id().toString() !== 'mmcr:smart_interface') continue
+        if (requirement.interfaceType().toString() !== 'environment') continue
+        return { min: requirement.minValue(), max: requirement.maxValue() }
+    }
+    return null
+}
+
+function environmentSatisfied(ctx) {
+    const required = environmentRequirement(ctx)
+    if (required === null)
+        return true
+
+    const machine = ctx.machineContext()
+    const field = Atmosphere.at(machine.level(), machine.controllerPos(), machine.gameTime())
+    return field !== null && field.code >= required.min && field.code <= required.max
+}
+
 function energyCoreState(ctx) {
     var total = $BigInteger.ZERO
     var topTier = -1
@@ -177,20 +206,36 @@ MMCREvents.startup(event => {
         .allowMultithreading()
         .allowParallelism()
         .maxParallelAmount(64)
-        .recipeBehavior(behavior => {})
+        .recipeBehavior(behavior => behavior
+            .beforeStart(ctx => {
+                if (!environmentSatisfied(ctx))
+                    ctx.cancel()
+            })
+            .recipeTick(ctx => {
+                if (!environmentSatisfied(ctx))
+                    Atmosphere.requestStop(ctx.machineContext())
+            })
+            .beforeFinish(ctx => {
+                if (!environmentSatisfied(ctx))
+                    ctx.cancel()
+            }))
         .smartInterface('environment', 0, 6).valueType('integer').end()
         .preServerTick(ctx => {
+            const field = Atmosphere.at(ctx.level(), ctx.controllerPos(), ctx.gameTime())
+            // The interface mirrors the real field every tick, so manual edits cannot hold a fake environment.
+            Atmosphere.write(ctx, field === null ? 0 : field.code)
             if (!ctx.isDue(Atmosphere.PULSE))
                 return
-
-            const field = Atmosphere.at(ctx.level(), ctx.controllerPos(), ctx.gameTime())
-            Atmosphere.write(ctx, field === null ? 0 : field.code)
 
             ctx.screenText().append(api.screenScope().CONTROLLER, 
                 api.id('kubejs:environment_status'),
                 field === null
                     ? Text.translatable('environment.kubejs.none')
                     : Text.translatable(field.nameKey))
+        })
+        .postServerTick(ctx => {
+            if (Atmosphere.consumeStop(ctx) && ctx.controller() != null)
+                ctx.controller().invalidateFormedStructure()
         })
         .register()
 
@@ -328,20 +373,36 @@ MMCREvents.startup(event => {
         .allowMultithreading()
         .allowParallelism()
         .maxParallelAmount(256)
-        .recipeBehavior(behavior => {})
+        .recipeBehavior(behavior => behavior
+            .beforeStart(ctx => {
+                if (!environmentSatisfied(ctx))
+                    ctx.cancel()
+            })
+            .recipeTick(ctx => {
+                if (!environmentSatisfied(ctx))
+                    Atmosphere.requestStop(ctx.machineContext())
+            })
+            .beforeFinish(ctx => {
+                if (!environmentSatisfied(ctx))
+                    ctx.cancel()
+            }))
         .smartInterface('environment', 0, 6).valueType('integer').end()
         .preServerTick(ctx => {
+            const field = Atmosphere.at(ctx.level(), ctx.controllerPos(), ctx.gameTime())
+            // The interface mirrors the real field every tick, so manual edits cannot hold a fake environment.
+            Atmosphere.write(ctx, field === null ? 0 : field.code)
             if (!ctx.isDue(Atmosphere.PULSE))
                 return
-
-            const field = Atmosphere.at(ctx.level(), ctx.controllerPos(), ctx.gameTime())
-            Atmosphere.write(ctx, field === null ? 0 : field.code)
 
             ctx.screenText().append(api.screenScope().CONTROLLER, 
                 api.id('kubejs:environment_status'),
                 field === null
                     ? Text.translatable('environment.kubejs.none')
                     : Text.translatable(field.nameKey))
+        })
+        .postServerTick(ctx => {
+            if (Atmosphere.consumeStop(ctx) && ctx.controller() != null)
+                ctx.controller().invalidateFormedStructure()
         })
         .register()
 

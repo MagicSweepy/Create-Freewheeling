@@ -58,6 +58,7 @@ const Atmosphere = (() => {
     }
 
     const fields = []
+    const stops = new Set()
 
     function airFor(dimensionId) {
         return AIRS[dimensionId] || null
@@ -110,6 +111,7 @@ const Atmosphere = (() => {
     function at(level, pos, gameTime) {
         const dimension = level.dimension.toString()
         let best = null
+        let bestDistance = Infinity
         for (let i = 0; i < fields.length; i++) {
             const field = fields[i]
             if (field.dimension !== dimension || field.expires < gameTime) continue
@@ -118,12 +120,30 @@ const Atmosphere = (() => {
             const dx = field.x - pos.getX()
             const dy = field.y - pos.getY()
             const dz = field.z - pos.getZ()
-            if (dx * dx + dy * dy + dz * dz > field.radius * field.radius) continue
+            const distance = dx * dx + dy * dy + dz * dz
+            if (distance > field.radius * field.radius) continue
 
-            if (best === null || field.priority > best.priority)
+            if (best === null || field.priority > best.priority
+                || (field.priority === best.priority && distance < bestDistance)) {
                 best = field
+                bestDistance = distance
+            }
         }
         return best
+    }
+
+    function stopKey(ctx) {
+        const pos = ctx.controllerPos()
+        return ctx.level().dimension.toString() + '@'
+            + pos.getX() + ',' + pos.getY() + ',' + pos.getZ()
+    }
+
+    function requestStop(ctx) {
+        stops.add(stopKey(ctx))
+    }
+
+    function consumeStop(ctx) {
+        return stops.delete(stopKey(ctx))
     }
 
     function spawnParticles(level, pos, environment, gameTime) {
@@ -174,6 +194,7 @@ const Atmosphere = (() => {
 
     function reset() {
         fields.length = 0
+        stops.clear()
     }
 
     return {
@@ -185,6 +206,8 @@ const Atmosphere = (() => {
         at: at,
         spawnParticles: spawnParticles,
         write: write,
+        requestStop: requestStop,
+        consumeStop: consumeStop,
         reset: reset
     }
 })()
