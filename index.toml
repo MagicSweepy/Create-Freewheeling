@@ -1394,7 +1394,7 @@ metafile = true
 
 [[files]]
 file = "mods/create-connected.pw.toml"
-hash = "3b1b6163af92aa709dbc1800f76654db759a6ae590a6dd1858509138e1a70d6c"
+hash = "2bea059b57066969f446e31815ba7f47af26aa167e043f0c6f0188b128a166f2"
 metafile = true
 
 [[files]]
@@ -1459,7 +1459,7 @@ metafile = true
 
 [[files]]
 file = "mods/create-rubberworks.pw.toml"
-hash = "31c3d1a049b685618fbc3edb730f36d438b446c539ccc84471179a22bcab1fca"
+hash = "4cd97fed17cc9f6c58e7599adbb936e13b7b1809690c078f6d5eb2e883a8e570"
 metafile = true
 
 [[files]]
@@ -1644,7 +1644,7 @@ metafile = true
 
 [[files]]
 file = "mods/modular-machinery-community-refoxed.pw.toml"
-hash = "6401f87b87d6ce52a252653aef2c2021c827f3e48311637cb2d31f44e8e68867"
+hash = "4d9eab7768101b79a12d7d250043e35300b14b356fcd3a379f1d50e95d0c61e1"
 metafile = true
 
 [[files]]
